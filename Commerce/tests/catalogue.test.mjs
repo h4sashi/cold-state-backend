@@ -31,13 +31,24 @@ test('exported game shop includes actual bundle contents and never sells the fre
  assert.equal(offers.get('bundle:scout_kit').coinPrice,800);assert.equal(offers.get('bundle:scout_kit').coinGrant,100);
  assert.equal(offers.get('character:ahmed').coinPrice,0);assert.equal(offers.get('character:ahmed').priceKobo,null);
  assert.equal(offers.get('takedown:silent_approach').coinPrice,600);assert.equal(offers.get('takedown:close_quarters').coinPrice,null);
- assert.equal(catalogue.products.filter(p=>p.testOnly).length,5);
+ assert.equal(catalogue.products.filter(p=>p.testOnly).length,8);
  assert.equal(offers.get('bundle:operator_pack').priceKobo,250000);
  assert.equal(offers.get('bundle:covert_pack').priceKobo,201500);
  assert.equal(offers.get('credits-100').priceKobo,200000);
  assert.ok(catalogue.products.filter(p=>p.priceKobo!==null).every(p=>p.priceKobo>=200000));
  const preview=JSON.parse(await readFile(new URL('../config/catalogue-preview.json',import.meta.url),'utf8'));
  assert.equal(preview.length,20);assert.ok(preview.every(p=>!p.enabled));
- assert.equal(preview.filter(p=>p.purchaseType==='coins').length,12);
+ assert.equal(preview.filter(p=>p.purchaseType==='coins').length,11);
  assert.equal(preview.filter(p=>p.purchaseType==='included').length,1);
+});
+
+test('takedown cash prices stay in the approved range with exact permanent grants and no live checkout',()=>{
+ for(const [sku,price] of [['takedown:silent_approach',200000],['takedown:close_quarters',250000],['takedown:blade_work',300000]]) {
+  const p=catalogue.products.find(p=>p.sku===sku);
+  assert.equal(p.priceKobo,price);assert.ok(price>=200000&&price<=300000);
+  assert.deepEqual(p.itemGrants,[sku]);assert.equal(p.coinGrant,0);assert.equal(p.testOnly,true);
+  const row={...product,sku,price_kobo:String(price),coin_cost:p.coinPrice,item_grants:p.itemGrants};
+  assert.equal(productView(row,config).price,price/100);assert.equal(productView(row,config).purchaseType,'cash');
+  assert.equal(productView(row,{...config,mode:'live',liveApproved:true}).enabled,false);
+ }
 });

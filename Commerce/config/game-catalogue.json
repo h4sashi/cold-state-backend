@@ -216,9 +216,9 @@
       ],
       "coinGrant": 0,
       "coinPrice": 600,
-      "priceKobo": null,
+      "priceKobo": 200000,
       "art": "strike",
-      "testOnly": false
+      "testOnly": true
     },
     {
       "sku": "takedown:close_quarters",
@@ -230,9 +230,9 @@
       ],
       "coinGrant": 0,
       "coinPrice": null,
-      "priceKobo": null,
+      "priceKobo": 250000,
       "art": "strike",
-      "testOnly": false
+      "testOnly": true
     },
     {
       "sku": "takedown:blade_work",
@@ -244,9 +244,9 @@
       ],
       "coinGrant": 0,
       "coinPrice": null,
-      "priceKobo": null,
+      "priceKobo": 300000,
       "art": "strike",
-      "testOnly": false
+      "testOnly": true
     },
     {
       "sku": "bundle:scout_kit",
