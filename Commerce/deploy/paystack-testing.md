@@ -41,7 +41,7 @@ Expect 20 visible offers, of which five are enabled cash offers. `price_kobo` is
 Keep the restricted `economy_app` DATABASE_URL and title 42891 configuration. In Render set:
 
 ```env
-STORE_PUBLIC_URL=https://cold-state-backend.onrender.com
+STORE_PUBLIC_URL=https://store.sleepysailor.xyz
 ECONOMY_ENABLED=true
 PAYSTACK_MODE=test
 PAYSTACK_SECRET_KEY=YOUR_PRIVATE_SK_TEST_KEY
@@ -67,7 +67,7 @@ Save and redeploy. At `/health`, expect `configured=true`, `economyEnabled=true`
 ## 4. Make a test purchase
 
 1. Sign in to the staging game and choose a username so the player mapping is synced. Note the current balance. Keep the PlayFab guard set to `supabase` in the development title.
-2. Open the storefront in one browser tab. Select 100 Coins, enter the player's username/Player ID and your receipt email, and confirm the displayed recipient.
+2. Open https://store.sleepysailor.xyz in one browser tab. Select 100 Coins, enter the player's username/Player ID and your receipt email, and confirm the displayed recipient.
 3. Continue to Paystack and use an official [Paystack test card](https://paystack.com/docs/payments/test-payments/). For the no-validation test card, use `4084084084084081`, CVV `408`, and any future expiry date. Do not use a real card for this test.
 4. Wait for the receipt to say **Purchase delivered**. The reference/redirect alone is not evidence of a verified payment.
 5. Return to the game; opening the profile or resuming the app refreshes the wallet. Expect exactly +100 coins, without an app update or manual wallet edit.

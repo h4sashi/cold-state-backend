@@ -1,8 +1,10 @@
 # Sleepy Sailor commerce and economy
 
-A Node 24 API and preserved Node storefront, with private PostgreSQL tables suitable for Supabase. PlayFab remains the game's authentication and identity provider. Guest shoppers enter Player ID and receipt email; no website account or Supabase Auth is required.
+A Node 24 API with private PostgreSQL tables suitable for Supabase. The storefront is maintained separately in `h4sashi/sleepy-sailor-store` and deployed by Vercel at https://store.sleepysailor.xyz. PlayFab remains the game's authentication and identity provider. Guest shoppers enter Player ID and receipt email; no website account or Supabase Auth is required.
 
-Run `npm ci`, then `npm start` to view the 20-offer game catalogue in safe preview mode. The storefront uses the real game portraits and distinguishes cash checkout, in-game coin purchases, included content and unpriced items. Without environment configuration all cash purchase buttons are unavailable and economy/payment endpoints fail closed. The original supplied server/package/README are retained in `upstream/`. The earlier React/Solana `spsstore/` implementation is separate and is not used by this service.
+Run `npm ci`, then `npm start` to serve the API. `GET /api/products/cold-state` returns the 20-offer preview when no database is configured; cash checkout remains unavailable. The API no longer serves frontend files. `GET /` and `/payment/callback` redirect to the storefront with their query parameters preserved, including old Paystack return links. The original supplied server/package/README remain in `upstream/` as an archive.
+
+Set `STORE_PUBLIC_URL=https://store.sleepysailor.xyz` on Render. Existing deployments configured with the former `https://cold-state-backend.onrender.com` storefront URL are normalized to the Vercel origin so new payment returns use the browser's receipt token. Vercel proxies `/api/*` to this Render service. Paystack webhooks and Unity economy requests continue to use Render directly. The frontend and its browser tests now live in the storefront repository; no database or payment secrets are copied there.
 
 Use Node 24. `.env.example` lists exact environment names and disabled defaults. `npm start` expects environment values from the host; local Node 24 can use `node --env-file=.env server.mjs`. Keep `.env` and raw snapshots outside version control. The web service uses a restricted PostgreSQL login inheriting `economy_runtime`, not owner or Supabase service-role credentials.
 

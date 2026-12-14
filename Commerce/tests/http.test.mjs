@@ -71,3 +71,28 @@ test('PlayFab cutover guard preserves legacy behavior until selected and never r
  assert.equal(handlers.GetDailyRewards(),1);assert.equal(handlers.GetPlayerXP(),50);
  authority='maintenance';assert.throws(()=>handlers.ClaimDailyReward());authority='supabase';assert.throws(()=>handlers.SpendPlayerCoins());assert.equal(handlers.GetPlayerXP(),50);
 });
+
+test('storefront URLs redirect to Vercel with payment references intact while API remains on Render',async()=>{
+ const config=loadConfig({STORE_PUBLIC_URL:'https://cold-state-backend.onrender.com'});
+ const server=createApp({config,logger:{error:()=>{}}});
+ await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+ const origin='http://127.0.0.1:'+server.address().port;
+ try {
+  for(const path of ['/?reference=cs_fixture&trxref=cs_fixture','/payment/callback?reference=cs_fixture&trxref=cs_fixture']) {
+   const response=await fetch(origin+path,{redirect:'manual'});
+   assert.equal(response.status,302);
+   assert.equal(response.headers.get('location'),'https://store.sleepysailor.xyz/?reference=cs_fixture&trxref=cs_fixture');
+  }
+  const head=await fetch(origin+'/',{method:'HEAD',redirect:'manual'});assert.equal(head.status,302);assert.equal(await head.text(),'');
+  const health=await fetch(origin+'/health');assert.equal(health.status,200);assert.equal((await health.json()).configured,false);
+  assert.equal((await (await fetch(origin+'/api/products/cold-state')).json()).length,20);
+  assert.equal((await fetch(origin+'/api/games')).status,200);
+  for(const path of ['/app.js','/style.css','/portraits/switch.png'])assert.equal((await fetch(origin+path)).status,503);
+ }finally{server.closeAllConnections();await new Promise(resolve=>server.close(resolve));}
+});
+
+test('store callback configuration defaults to Vercel and preserves an explicit alternate storefront',()=>{
+ assert.equal(loadConfig({}).storeUrl,'https://store.sleepysailor.xyz');
+ assert.equal(loadConfig({STORE_PUBLIC_URL:'https://cold-state-backend.onrender.com/'}).storeUrl,'https://store.sleepysailor.xyz');
+ assert.equal(loadConfig({STORE_PUBLIC_URL:'https://staging.example.com/'}).storeUrl,'https://staging.example.com');
+});
