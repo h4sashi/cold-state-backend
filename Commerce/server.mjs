@@ -1,5 +1,5 @@
 import { loadConfig } from './config/games.mjs';
-import { createPool,assertRuntimeRole } from './services/db.mjs';
+import { createPool,assertRuntimeRole,databaseStartupDiagnostic } from './services/db.mjs';
 import { Identity } from './services/identity.mjs';
 import { Economy } from './services/economy.mjs';
 import { Commerce } from './services/commerce.mjs';
@@ -7,7 +7,7 @@ import { Paystack } from './services/paystack.mjs';
 import { Worker } from './services/fulfillment.mjs';
 import { createApp } from './app.mjs';
 const config=loadConfig(),pool=config.configured?createPool(config.databaseUrl):null;
-if(pool) {try {await assertRuntimeRole(pool);}catch {console.error('[Commerce] restricted_database_role_or_connection_required');await pool.end();process.exit(1);}}
+if(pool) {try {await assertRuntimeRole(pool);}catch(error) {console.error('[Commerce] '+databaseStartupDiagnostic(error));await pool.end();process.exit(1);}}
 const identity=new Identity(config.playfab),economy=new Economy(pool,config),commerce=new Commerce(pool,config,identity,economy);
 const worker=new Worker(pool,config,new Paystack(config.paystack),economy);
 const server=createApp({config,pool,identity,economy,commerce});
