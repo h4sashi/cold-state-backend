@@ -1,5 +1,8 @@
 # Sleepy Sailor commerce and economy
 
+Current pricing: **fair-value-v1**, 29 products, three included characters, eight character cash prices at NGN 100–300, stable weapon IDs, and coherent NGN 150/400/600 bundles. See [the evidence-based review and full price table](deploy/economy-review.md). For the existing aligned staging database, apply only [fair-value-catalogue.sql](deploy/fair-value-catalogue.sql). It supersedes prior price instructions below; do not rerun old catalogue installers after migration 007. Takedowns already playable in the shipped prefab show planned prices and reject new charges. Native Google Play/App Store billing is not implemented by this Node Paystack service; [native-store-products.csv](deploy/native-store-products.csv) supplies the product mapping, not receipt verification.
+
+
 A Node 24 API with private PostgreSQL tables suitable for Supabase. The storefront is maintained separately in `h4sashi/sleepy-sailor-store` and deployed by Vercel at https://store.sleepysailor.xyz. PlayFab remains the game's authentication and identity provider. Guest shoppers enter Player ID and receipt email; no website account or Supabase Auth is required.
 
 Run `npm ci`, then `npm start` to serve the API. `GET /api/products/cold-state` returns the 20-offer preview when no database is configured; cash checkout remains unavailable. The API no longer serves frontend files. `GET /` and `/payment/callback` redirect to the storefront with their query parameters preserved, including old Paystack return links. The original supplied server/package/README remain in `upstream/` as an archive.

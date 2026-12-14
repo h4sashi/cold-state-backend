@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { existsSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { createHmac } from 'node:crypto';
 import { createApp } from '../app.mjs';
@@ -64,7 +65,8 @@ test('HTTP economy rejects arbitrary grants and client prices; verified session 
 test('HTTP errors never disclose provider/database messages or secrets',()=>httpFixture(async({url})=>{
  const response=await fetch(url+'/api/orders/fixture');assert.equal(response.status,500);assert.deepEqual(await response.json(),{error:'service_unavailable'});
 }));
-test('PlayFab cutover guard preserves legacy behavior until selected and never replaces XP handlers',async()=>{
+test('PlayFab cutover guard preserves legacy behavior until selected and never replaces XP handlers',async t=>{
+ if(!existsSync(new URL('../../PlayFab/disable-legacy-economy.js',import.meta.url))) {t.skip('Unity repository guard fixture is not part of the standalone Commerce repository');return;}
  const vm=await import('node:vm');const {readFile}=await import('node:fs/promises');let authority;
  const handlers={GetDailyRewards:()=>1,ClaimDailyReward:()=>2,SpendPlayerCoins:()=>3,GrantGameplayCash:()=>4,GetPlayerXP:()=>50};
  vm.runInNewContext(await readFile(new URL('../../PlayFab/disable-legacy-economy.js',import.meta.url),'utf8'),{handlers,server:{GetTitleInternalData:()=>({Data:{SupabaseEconomyAuthority:authority}})}});
@@ -85,7 +87,7 @@ test('storefront URLs redirect to Vercel with payment references intact while AP
   }
   const head=await fetch(origin+'/',{method:'HEAD',redirect:'manual'});assert.equal(head.status,302);assert.equal(await head.text(),'');
   const health=await fetch(origin+'/health');assert.equal(health.status,200);assert.equal((await health.json()).configured,false);
-  assert.equal((await (await fetch(origin+'/api/products/cold-state')).json()).length,20);
+  assert.equal((await (await fetch(origin+'/api/products/cold-state')).json()).length,29);
   assert.equal((await fetch(origin+'/api/games')).status,200);
   for(const path of ['/app.js','/style.css','/portraits/switch.png'])assert.equal((await fetch(origin+path)).status,503);
  }finally{server.closeAllConnections();await new Promise(resolve=>server.close(resolve));}

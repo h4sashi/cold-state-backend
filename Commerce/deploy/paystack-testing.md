@@ -1,5 +1,8 @@
 # Cold State: test the aligned shop
 
+**Superseded prices:** this page records the earlier catalogue. The current 29-product `fair-value-v1` model is in [economy-review.md](economy-review.md). For an existing initialized staging database, apply only [fair-value-catalogue.sql](fair-value-catalogue.sql). Do not rerun the older catalogue/price scripts below after migration 007. All cash offers remain test-only. Already included takedowns cannot be purchased again.
+
+
 The user approved these prices for Paystack test mode only:
 
 | Product | Test price | Delivery |
